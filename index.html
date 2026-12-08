@@ -1,835 +1,298 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Email Subject Encoder Pro</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Passport Custody Tracker</title>
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  :root {
-    --bg:        #0A0A0F;
-    --surface:   #12121A;
-    --surface2:  #1A1A26;
-    --border:    #1E1E30;
-    --accent:    #6C63FF;
-    --accent2:   #00D9A3;
-    --accent3:   #FF6B6B;
-    --text:      #E8E8F0;
-    --muted:     #6B6B8A;
-    --mono:      'JetBrains Mono', monospace;
-    --sans:      'Space Grotesk', sans-serif;
-  }
-
-  html, body {
-    min-height: 100vh;
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--sans);
-    font-size: 14px;
-    line-height: 1.6;
-  }
-
-  /* ── LAYOUT ─────────────────────────────────────── */
-  .app {
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    min-height: 100vh;
-  }
-
-  /* ── HEADER ──────────────────────────────────────── */
-  header {
-    padding: 20px 32px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    background: var(--surface);
-  }
-
-  .logo-mark {
-    width: 36px; height: 36px;
-    background: linear-gradient(135deg, var(--accent), #9C94FF);
-    border-radius: 8px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 18px; flex-shrink: 0;
-  }
-
-  header h1 {
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: -0.3px;
-    color: var(--text);
-  }
-
-  header .subtitle {
-    font-size: 12px;
-    color: var(--muted);
-    font-weight: 400;
-    margin-left: auto;
-    font-family: var(--mono);
-  }
-
-  /* ── MAIN TWO-PANEL ──────────────────────────────── */
-  .workspace {
-    display: grid;
-    grid-template-columns: 380px 1fr;
-    overflow: hidden;
-  }
-
-  /* ── LEFT PANEL ──────────────────────────────────── */
-  .left-panel {
-    border-right: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    background: var(--surface);
-  }
-
-  .panel-header {
-    padding: 20px 24px 16px;
-    border-bottom: 1px solid var(--border);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .input-area {
-    padding: 20px 24px;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .input-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-  }
-
-  textarea {
-    width: 100%;
-    background: var(--bg);
-    border: 1.5px solid var(--border);
-    border-radius: 10px;
-    color: var(--text);
-    font-family: var(--sans);
-    font-size: 15px;
-    font-weight: 500;
-    padding: 14px 16px;
-    resize: none;
-    min-height: 120px;
-    outline: none;
-    transition: border-color 0.2s;
-    line-height: 1.6;
-  }
-
-  textarea::placeholder { color: var(--muted); font-weight: 400; }
-
-  textarea:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(108,99,255,0.12);
-  }
-
-  /* char counter */
-  .char-count {
-    text-align: right;
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: -8px;
-  }
-
-  /* ── CASE TOGGLES ─────────────────────────────────── */
-  .section-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-    margin-bottom: 8px;
-  }
-
-  .case-toggles {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-
-  .case-toggle {
-    background: var(--surface2);
-    border: 1.5px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 12px;
-    cursor: pointer;
-    transition: all 0.15s;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--muted);
-    font-family: var(--sans);
-    font-size: 13px;
-    font-weight: 500;
-  }
-
-  .case-toggle:hover {
-    border-color: var(--accent);
-    color: var(--text);
-  }
-
-  .case-toggle.active {
-    background: rgba(108,99,255,0.12);
-    border-color: var(--accent);
-    color: var(--text);
-  }
-
-  .case-toggle .dot {
-    width: 7px; height: 7px;
-    border-radius: 50%;
-    background: var(--border);
-    flex-shrink: 0;
-    transition: background 0.15s;
-  }
-
-  .case-toggle.active .dot { background: var(--accent); }
-
-  /* ── FORMAT TOGGLES ─────────────────────────────── */
-  .format-toggles {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .format-toggle {
-    background: var(--surface2);
-    border: 1.5px solid var(--border);
-    border-radius: 8px;
-    padding: 9px 12px;
-    cursor: pointer;
-    transition: all 0.15s;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--muted);
-    font-family: var(--sans);
-    font-size: 12px;
-    font-weight: 500;
-  }
-
-  .format-toggle:hover {
-    border-color: var(--accent2);
-    color: var(--text);
-  }
-
-  .format-toggle.active {
-    background: rgba(0,217,163,0.08);
-    border-color: var(--accent2);
-    color: var(--text);
-  }
-
-  .format-toggle .fdot {
-    width: 7px; height: 7px;
-    border-radius: 50%;
-    background: var(--border);
-    flex-shrink: 0;
-    transition: background 0.15s;
-  }
-
-  .format-toggle.active .fdot { background: var(--accent2); }
-
-  .format-toggle .badge {
-    margin-left: auto;
-    font-family: var(--mono);
-    font-size: 10px;
-    padding: 2px 6px;
-    border-radius: 4px;
-    background: var(--border);
-    color: var(--muted);
-  }
-
-  .format-toggle.active .badge {
-    background: rgba(0,217,163,0.15);
-    color: var(--accent2);
-  }
-
-  /* ── COPY ALL BUTTON ─────────────────────────────── */
-  .actions {
-    padding: 20px 24px;
-    border-top: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .btn-primary {
-    width: 100%;
-    background: linear-gradient(135deg, var(--accent), #9C94FF);
-    border: none;
-    border-radius: 10px;
-    color: #fff;
-    font-family: var(--sans);
-    font-size: 14px;
-    font-weight: 600;
-    padding: 13px 20px;
-    cursor: pointer;
-    transition: opacity 0.2s, transform 0.1s;
-    letter-spacing: 0.2px;
-  }
-
-  .btn-primary:hover { opacity: 0.9; }
-  .btn-primary:active { transform: scale(0.98); }
-
-  .btn-secondary {
-    width: 100%;
-    background: transparent;
-    border: 1.5px solid var(--border);
-    border-radius: 10px;
-    color: var(--muted);
-    font-family: var(--sans);
-    font-size: 13px;
-    font-weight: 500;
-    padding: 10px 20px;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-  .btn-secondary:hover { border-color: var(--accent3); color: var(--accent3); }
-
-  /* ── RIGHT PANEL ─────────────────────────────────── */
-  .right-panel {
-    overflow-y: auto;
-    padding: 24px 28px;
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-  }
-
-  .right-panel::-webkit-scrollbar { width: 6px; }
-  .right-panel::-webkit-scrollbar-track { background: transparent; }
-  .right-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-
-  /* empty state */
-  .empty-state {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    color: var(--muted);
-    text-align: center;
-    padding: 60px 20px;
-  }
-
-  .empty-icon {
-    font-size: 48px;
-    opacity: 0.3;
-  }
-
-  .empty-state h3 { font-size: 16px; font-weight: 600; color: var(--muted); }
-  .empty-state p { font-size: 13px; max-width: 260px; }
-
-  /* ── CASE BLOCK ──────────────────────────────────── */
-  .case-block {
-    margin-bottom: 24px;
-    animation: fadeUp 0.25s ease both;
-  }
-
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(8px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-  .case-block-header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-
-  .case-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 4px 10px;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.8px;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .case-block-header .preview-text {
-    font-size: 13px;
-    color: var(--text);
-    font-weight: 500;
-    opacity: 0.7;
-    flex: 1;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  /* ── ENCODE CARD ─────────────────────────────────── */
-  .encode-card {
-    background: var(--surface);
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
-    overflow: hidden;
-    margin-bottom: 8px;
-    transition: border-color 0.15s;
-    position: relative;
-  }
-
-  .encode-card::before {
-    content: '';
-    position: absolute;
-    left: 0; top: 0; bottom: 0;
-    width: 3px;
-    background: var(--accent);
-    opacity: 0.7;
-    border-radius: 0;
-  }
-
-  .encode-card.plain::before { background: var(--muted); opacity: 0.4; }
-  .encode-card.b64::before   { background: #FF9F43; }
-  .encode-card.qp::before    { background: #6C63FF; }
-  .encode-card.iso::before   { background: #FF6B6B; }
-  .encode-card.gb::before    { background: #F7D794; }
-  .encode-card.koi::before   { background: var(--accent2); }
-
-  .encode-card:hover { border-color: rgba(108,99,255,0.4); }
-
-  .card-top {
-    padding: 10px 14px 10px 18px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .enc-badge {
-    font-family: var(--mono);
-    font-size: 10px;
-    font-weight: 500;
-    padding: 3px 8px;
-    border-radius: 4px;
-    letter-spacing: 0.3px;
-  }
-
-  .enc-badge.plain { background: rgba(107,107,138,0.15); color: var(--muted); }
-  .enc-badge.b64   { background: rgba(255,159,67,0.12); color: #FF9F43; }
-  .enc-badge.qp    { background: rgba(108,99,255,0.12); color: #9C94FF; }
-  .enc-badge.iso   { background: rgba(255,107,107,0.12); color: #FF6B6B; }
-  .enc-badge.gb    { background: rgba(247,215,148,0.12); color: #F7D794; }
-  .enc-badge.koi   { background: rgba(0,217,163,0.1); color: var(--accent2); }
-
-  .card-desc {
-    font-size: 11px;
-    color: var(--muted);
-    flex: 1;
-  }
-
-  .copy-btn {
-    background: transparent;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    color: var(--muted);
-    font-family: var(--mono);
-    font-size: 10px;
-    padding: 4px 10px;
-    cursor: pointer;
-    transition: all 0.15s;
-    white-space: nowrap;
-    margin-left: auto;
-  }
-
-  .copy-btn:hover {
-    border-color: var(--accent2);
-    color: var(--accent2);
-  }
-
-  .copy-btn.copied {
-    border-color: var(--accent2);
-    color: var(--accent2);
-    background: rgba(0,217,163,0.08);
-  }
-
-  .card-body {
-    padding: 10px 14px 10px 18px;
-  }
-
-  .encoded-text {
-    font-family: var(--mono);
-    font-size: 12px;
-    color: var(--text);
-    word-break: break-all;
-    line-height: 1.8;
-    opacity: 0.9;
-    white-space: pre-wrap;
-  }
-
-  /* ── FOOTER ──────────────────────────────────────── */
-  footer {
-    padding: 14px 32px;
-    border-top: 1px solid var(--border);
-    background: var(--surface);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 12px;
-    color: var(--muted);
-  }
-
-  footer a { color: var(--accent); text-decoration: none; }
-  footer a:hover { text-decoration: underline; }
-
-  .status-dot {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-family: var(--mono);
-    font-size: 11px;
-  }
-
-  .status-dot::before {
-    content: '';
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: var(--accent2);
-    box-shadow: 0 0 6px var(--accent2);
-    animation: pulse 2s infinite;
-  }
-
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50%       { opacity: 0.4; }
-  }
-
-  /* ── RESPONSIVE ──────────────────────────────────── */
-  @media (max-width: 800px) {
-    .workspace { grid-template-columns: 1fr; }
-    .left-panel { border-right: none; border-bottom: 1px solid var(--border); }
-    .right-panel { padding: 20px 16px; }
-    header .subtitle { display: none; }
-  }
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b2430;--mut:#667085;--bd:#e3e6eb;--pri:#1d5fd1;--red:#c62828;--redbg:#fdecec;--amb:#b26a00;--ambbg:#fff3df;--grn:#1b7a3d;--grnbg:#e6f5ec;--blu:#1d5fd1;--blubg:#e8f0fd;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161c;--card:#1b212a;--tx:#e8ecf1;--mut:#98a2b3;--bd:#2c3441;--pri:#6ea0ff;--red:#ff8a80;--redbg:#3a1d1d;--amb:#ffc266;--ambbg:#3a2c12;--grn:#6fd49a;--grnbg:#16301f;--blu:#6ea0ff;--blubg:#1a2a45}}
+:root[data-theme="dark"]{--bg:#12161c;--card:#1b212a;--tx:#e8ecf1;--mut:#98a2b3;--bd:#2c3441;--pri:#6ea0ff;--red:#ff8a80;--redbg:#3a1d1d;--amb:#ffc266;--ambbg:#3a2c12;--grn:#6fd49a;--grnbg:#16301f;--blu:#6ea0ff;--blubg:#1a2a45}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.sub{color:var(--mut);font-size:13px}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:7px 12px}
+button.p{background:var(--pri);border-color:var(--pri);color:#fff}
+button.d{color:var(--red)}
+button.s{padding:4px 9px;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-size:24px}
+.alert{border-radius:10px;padding:10px 14px;margin-bottom:8px;font-size:14px}
+.alert.r{background:var(--redbg);color:var(--red)}
+.alert.a{background:var(--ambbg);color:var(--amb)}
+.tools{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+input,select,textarea{font:inherit;width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx)}
+.tools input{flex:1;min-width:160px}.tools select{width:auto}
+.list{display:grid;gap:8px}
+.row{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.row.overdue{border-left:5px solid var(--red)}.row.soon{border-left:5px solid var(--amb)}.row.out{border-left:5px solid var(--blu)}.row.in{border-left:5px solid var(--grn)}
+.nm{font-weight:600}
+.meta{color:var(--mut);font-size:13px}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;margin-left:6px}
+.t-in{background:var(--grnbg);color:var(--grn)}.t-out{background:var(--blubg);color:var(--blu)}.t-over{background:var(--redbg);color:var(--red)}.t-soon{background:var(--ambbg);color:var(--amb)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.empty{text-align:center;color:var(--mut);padding:30px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal{background:var(--card);border-radius:12px;padding:16px;width:100%;max-width:420px;max-height:90%;overflow:auto}
+.modal h2{margin:0 0 10px;font-size:17px}
+.modal label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+.modal .bt{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.hist{font-size:13px;color:var(--mut);margin:6px 0 0;padding-left:18px}
 </style>
 </head>
 <body>
-
-<div class="app">
-  <!-- HEADER -->
-  <header>
-    <div class="logo-mark">✉</div>
-    <h1>Email Subject Encoder Pro</h1>
-    <span class="subtitle">RFC 2047 · MIME Encoding · v2.0</span>
-  </header>
-
-  <!-- WORKSPACE -->
-  <div class="workspace">
-
-    <!-- LEFT PANEL -->
-    <div class="left-panel">
-      <div class="panel-header">Configuration</div>
-
-      <div class="input-area">
-        <!-- Input -->
-        <div>
-          <div class="input-label">Subject Line</div>
-          <textarea id="inputText" placeholder="Type your email subject line…" oninput="handleInput()" rows="4"></textarea>
-          <div class="char-count"><span id="charCount">0</span> chars</div>
-        </div>
-
-        <!-- Case variants -->
-        <div>
-          <div class="section-label">Case Variants</div>
-          <div class="case-toggles">
-            <button class="case-toggle active" data-case="original" onclick="toggleCase(this)">
-              <span class="dot"></span>Original
-            </button>
-            <button class="case-toggle active" data-case="upper" onclick="toggleCase(this)">
-              <span class="dot"></span>UPPER
-            </button>
-            <button class="case-toggle active" data-case="lower" onclick="toggleCase(this)">
-              <span class="dot"></span>lower
-            </button>
-            <button class="case-toggle active" data-case="sentence" onclick="toggleCase(this)">
-              <span class="dot"></span>Sentence
-            </button>
-          </div>
-        </div>
-
-        <!-- Encoding formats -->
-        <div>
-          <div class="section-label">Encoding Formats</div>
-          <div class="format-toggles">
-            <button class="format-toggle active" data-fmt="plain" onclick="toggleFmt(this)">
-              <span class="fdot"></span>Plain Text
-              <span class="badge">TEXT</span>
-            </button>
-            <button class="format-toggle active" data-fmt="b64" onclick="toggleFmt(this)">
-              <span class="fdot"></span>Base64 (UTF-8)
-              <span class="badge">B64</span>
-            </button>
-            <button class="format-toggle active" data-fmt="qp" onclick="toggleFmt(this)">
-              <span class="fdot"></span>Quoted-Printable (UTF-8)
-              <span class="badge">QP</span>
-            </button>
-            <button class="format-toggle active" data-fmt="iso" onclick="toggleFmt(this)">
-              <span class="fdot"></span>ISO-8859-1 Q-Encoding
-              <span class="badge">ISO</span>
-            </button>
-            <button class="format-toggle active" data-fmt="gb" onclick="toggleFmt(this)">
-              <span class="fdot"></span>GB2312 Q-Encoding
-              <span class="badge">GB</span>
-            </button>
-            <button class="format-toggle active" data-fmt="koi" onclick="toggleFmt(this)">
-              <span class="fdot"></span>KOI8-R Chunked
-              <span class="badge">KOI</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="actions">
-        <button class="btn-primary" onclick="copyAll()">Copy All Encoded Outputs</button>
-        <button class="btn-secondary" onclick="clearInput()">Clear</button>
-      </div>
-    </div>
-
-    <!-- RIGHT PANEL -->
-    <div class="right-panel" id="output">
-      <div class="empty-state" id="emptyState">
-        <div class="empty-icon">⌨</div>
-        <h3>No subject yet</h3>
-        <p>Type a subject line on the left to generate all encoded formats instantly.</p>
-      </div>
-    </div>
-
+<div class="wrap">
+  <div class="top">
+    <div><h1>🛂 Passport Custody Tracker</h1><div class="sub" id="sub">Loading…</div></div>
+    <div class="acts"><button id="gs">⚙ Google Sheets</button><button id="xp">⬇ Export Excel</button><button id="xi" hidden>⬆ Import Excel</button><input id="xf" type="file" accept=".xlsx,.xls,.csv" hidden><button id="bell">🔕 Enable alerts</button><button class="p" id="add" hidden>+ Add passport</button></div>
   </div>
-
-  <!-- FOOTER -->
-  <footer>
-    <span>Email Subject Encoder Pro · RFC 2047 compliant</span>
-    <span class="status-dot">Live encoding active</span>
-  </footer>
+  <div id="alerts"></div>
+  <div class="stats" id="stats"></div>
+  <div class="tools">
+    <input id="q" placeholder="Search name, employee ID or passport no.">
+    <select id="f"><option value="all">All</option><option value="alert">Needs attention</option><option value="out">Issued out</option><option value="in">In custody</option></select>
+  </div>
+  <div class="list" id="list"></div>
 </div>
-
+<div id="modal"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
-// ── STATE ───────────────────────────────────────────
-const activeCases = new Set(['original','upper','lower','sentence']);
-const activeFmts  = new Set(['plain','b64','qp','iso','gb','koi']);
-
-// ── ENCODING HELPERS ────────────────────────────────
-function toQP(str) {
-  return str.replace(/[^a-zA-Z0-9\x20]/g, c => {
-    if (c === ' ') return '_';
-    return '=' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2,'0');
-  }).replace(/ /g,'_');
+(function(){
+var SOON_DAYS=3, EXP_DAYS=180;
+var recs=[], col=null, canWrite=false;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(x<10?"0":"")+x}
+function today(){return iso(new Date())}
+function diff(a,b){return Math.round((new Date(b+"T12:00:00Z")-new Date(a+"T12:00:00Z"))/864e5)}
+function fmt(d){return d?new Date(d+"T12:00:00Z").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}):"–"}
+function state(r){
+  if(r.status!=="out")return "in";
+  var left=diff(today(),r.dueOn);
+  if(left<0)return "overdue";
+  if(left<=SOON_DAYS)return "soon";
+  return "out";
 }
-
-function toB64(str) {
-  return '=?UTF-8?B?' + btoa(unescape(encodeURIComponent(str))) + '?=';
+var CS="passport_sheets_cfg",LS="passport_tracker_v1";
+var cfg={url:"",key:""},syncText=" · Saved in this browser only (Sheets not connected)",localMode=false;
+try{cfg=Object.assign(cfg,JSON.parse(localStorage.getItem(CS)||"{}"))}catch(e){}
+var store={},pushing=false,dirty=false,failed=false;
+function loadLocal(){try{store=JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){store={}}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){alert("Cannot save in this browser")}}
+function list(){return Object.keys(store).map(function(id){var x=Object.assign({},store[id]);x.id=id;return x})}
+function fire(){recs=list();render()}
+function setSync(t){syncText=" · "+t;render()}
+function put(){saveLocal();fire();if(cfg.url){dirty=true;push()}}
+function push(){
+  if(pushing)return;
+  pushing=true;dirty=false;setSync("☁ Saving to Google Sheets…");
+  fetch(cfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:cfg.key,records:list()})})
+  .then(function(r){return r.json()})
+  .then(function(j){if(!j.ok)throw new Error(j.error||"rejected");failed=false;setSync("☁ Synced "+new Date().toLocaleTimeString())})
+  .catch(function(e){failed=true;dirty=true;setSync("⚠ Sheets sync failed ("+(e&&e.message||"error")+"). Saved in browser, retrying")})
+  .then(function(){pushing=false;if(dirty)setTimeout(push,failed?30000:500)});
 }
-
-function toQPUtf8(str) {
-  return '=?UTF-8?Q?' + toQP(str) + '?=';
+function pull(){
+  if(!cfg.url)return;
+  fetch(cfg.url+(cfg.url.indexOf("?")<0?"?":"&")+"key="+encodeURIComponent(cfg.key))
+  .then(function(r){return r.json()})
+  .then(function(j){
+    if(!j.ok)throw new Error(j.error||"rejected");
+    if(pushing||dirty)return;
+    if(j.records.length){var s={};j.records.forEach(function(x){var id=x.id;delete x.id;s[id]=x});store=s;saveLocal();fire();setSync("☁ Synced "+new Date().toLocaleTimeString())}
+    else if(Object.keys(store).length){push()}
+    else setSync("☁ Connected. The sheet is empty")
+  })
+  .catch(function(e){setSync("⚠ Cannot reach Google Sheets ("+(e&&e.message||"error")+"). Showing saved data")});
 }
-
-function toIso(str) {
-  return '=?ISO-8859-1?Q?' + toQP(str) + '?=';
-}
-
-function toGB(str) {
-  return '=?GB2312?Q?' + toQP(str) + '?=';
-}
-
-function toKOI(str) {
-  const hex = str.split('').map(c =>
-    '=' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2,'0')
-  ).join('');
-  const padding = '=20'.repeat(12);
-  const full = padding + hex + padding;
-  const chunks = full.match(/.{1,20}/g) || [];
-  return chunks.map(chunk => '=?KOI8-R?Q?' + chunk + '?=').join(' ');
-}
-
-function applyCase(text, caseType) {
-  switch(caseType) {
-    case 'upper':    return text.toUpperCase();
-    case 'lower':    return text.toLowerCase();
-    case 'sentence': return text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
-    default:         return text;
-  }
-}
-
-// ── ENCODE CARD BUILDER ─────────────────────────────
-const FMT_META = {
-  plain: { label:'Plain Text',              badge:'plain', cls:'plain', desc:'Raw text, no encoding' },
-  b64:   { label:'Base64 (UTF-8)',          badge:'b64',   cls:'b64',   desc:'RFC 2047 · =?UTF-8?B?…?=' },
-  qp:    { label:'Quoted-Printable UTF-8',  badge:'qp',    cls:'qp',    desc:'RFC 2047 · =?UTF-8?Q?…?=' },
-  iso:   { label:'ISO-8859-1 Q-Encoding',  badge:'iso',   cls:'iso',   desc:'RFC 2047 · =?ISO-8859-1?Q?…?=' },
-  gb:    { label:'GB2312 Q-Encoding',       badge:'gb',    cls:'gb',    desc:'RFC 2047 · =?GB2312?Q?…?=' },
-  koi:   { label:'KOI8-R Chunked',          badge:'koi',   cls:'koi',   desc:'Chunked 20-char segments' },
+$("gs").onclick=function(){
+  modal("Google Sheets connection",'<p class="sub">Paste the Web app URL from your Apps Script deployment and the secret key set in the script. Leave the URL empty to disconnect.</p><label>Web app URL</label><input id="gu" value="'+esc(cfg.url)+'" placeholder="https://script.google.com/macros/s/.../exec"><label>Secret key</label><input id="gk" type="password" value="'+esc(cfg.key)+'">',"Save & connect",function(){
+    cfg.url=v("gu");cfg.key=$("gk").value;
+    try{localStorage.setItem(CS,JSON.stringify(cfg))}catch(e){}
+    close();
+    if(cfg.url){setSync("☁ Connecting…");pull()}else{setSync("Saved in this browser only (Sheets not connected)")}
+  });
 };
-
-const CASE_LABELS = {
-  original: 'Original',
-  upper:    'UPPER CASE',
-  lower:    'lower case',
-  sentence: 'Sentence case',
-};
-
-function encodeFor(text, fmt) {
-  switch(fmt) {
-    case 'plain': return text;
-    case 'b64':   return toB64(text);
-    case 'qp':    return toQPUtf8(text);
-    case 'iso':   return toIso(text);
-    case 'gb':    return toGB(text);
-    case 'koi':   return toKOI(text);
-  }
+function startDb(){
+  canWrite=true;$("add").hidden=false;loadLocal();
+  col={add:function(d){store["p"+Date.now()+Math.random().toString(36).slice(2,6)]=d;put();return Promise.resolve()},
+    doc:function(id){return {update:function(d){store[id]=Object.assign(store[id]||{},d);put();return Promise.resolve()},
+      delete:function(){delete store[id];put();return Promise.resolve()}}}};
+  fire();
+  if(cfg.url){setSync("☁ Connecting…");pull()}
+  setInterval(pull,60000);
 }
-
-// ── RENDER ──────────────────────────────────────────
-function render() {
-  const input = document.getElementById('inputText').value;
-  const output = document.getElementById('output');
-  const empty  = document.getElementById('emptyState');
-
-  if (!input.trim()) {
-    output.innerHTML = '';
-    output.appendChild(empty || makeEmptyState());
-    return;
-  }
-
-  // Build HTML
-  let html = '';
-
-  for (const caseKey of ['original','upper','lower','sentence']) {
-    if (!activeCases.has(caseKey)) continue;
-
-    const caseText = applyCase(input, caseKey);
-    const label = CASE_LABELS[caseKey];
-
-    let cardsHtml = '';
-    for (const fmt of ['plain','b64','qp','iso','gb','koi']) {
-      if (!activeFmts.has(fmt)) continue;
-      const m = FMT_META[fmt];
-      const encoded = encodeFor(caseText, fmt);
-      cardsHtml += `
-        <div class="encode-card ${m.cls}">
-          <div class="card-top">
-            <span class="enc-badge ${m.badge}">${m.badge.toUpperCase()}</span>
-            <span class="card-desc">${m.desc}</span>
-            <button class="copy-btn" onclick="copyCard(this, \`${encoded.replace(/`/g,'\\`')}\`)">Copy</button>
-          </div>
-          <div class="card-body">
-            <div class="encoded-text">${escHtml(encoded)}</div>
-          </div>
-        </div>
-      `;
-    }
-
-    if (!cardsHtml) continue;
-
-    html += `
-      <div class="case-block">
-        <div class="case-block-header">
-          <span class="case-tag">${escHtml(label)}</span>
-          <span class="preview-text">${escHtml(caseText)}</span>
-        </div>
-        ${cardsHtml}
-      </div>
-    `;
-  }
-
-  output.innerHTML = html || '<div class="empty-state"><div class="empty-icon">◎</div><h3>No formats selected</h3><p>Enable at least one case variant and format on the left.</p></div>';
+function render(){
+  var out=0,over=0,soon=0,c={};
+  recs.forEach(function(r){var s=state(r);if(r.status==="out")out++;if(s==="overdue")over++;if(s==="soon")soon++});
+  document.title=(over+soon?"("+(over+soon)+") ":"")+"Passport Custody Tracker";
+  $("sub").textContent="Today: "+fmt(today())+syncText;
+  $("stats").innerHTML=[["In custody",recs.length-out],["Issued out",out],["Due soon",soon],["Overdue",over]].map(function(a){return '<div class="stat">'+a[0]+'<b>'+a[1]+'</b></div>'}).join("");
+  var al="";
+  recs.filter(function(r){return state(r)==="overdue"}).sort(function(a,b){return a.dueOn<b.dueOn?-1:1}).forEach(function(r){
+    al+='<div class="alert r">🔴 <b>'+esc(r.name)+'</b> – passport OVERDUE by '+(-diff(today(),r.dueOn))+' day(s) (was due '+fmt(r.dueOn)+')</div>'});
+  recs.filter(function(r){return state(r)==="soon"}).sort(function(a,b){return a.dueOn<b.dueOn?-1:1}).forEach(function(r){
+    var l=diff(today(),r.dueOn);
+    al+='<div class="alert a">🟠 <b>'+esc(r.name)+'</b> – passport due '+(l===0?"TODAY":"in "+l+" day(s)")+' ('+fmt(r.dueOn)+')</div>'});
+  $("alerts").innerHTML=al;
+  var q=$("q").value.toLowerCase(),f=$("f").value;
+  var rows=recs.filter(function(r){
+    var s=state(r);
+    if(f==="alert"&&s!=="overdue"&&s!=="soon")return false;
+    if(f==="out"&&r.status!=="out")return false;
+    if(f==="in"&&r.status==="out")return false;
+    return !q||[r.name,r.empId,r.passportNo].join(" ").toLowerCase().indexOf(q)>=0;
+  }).sort(function(a,b){var o={overdue:0,soon:1,out:2,"in":3};var d=o[state(a)]-o[state(b)];return d||String(a.name).localeCompare(String(b.name))});
+  $("list").innerHTML=rows.length?rows.map(row).join(""):'<div class="empty">'+(recs.length?"No matches.":"No passports recorded yet."+(canWrite?" Click “Add passport”.":""))+'</div>';
 }
-
-function escHtml(s) {
-  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function row(r){
+  var s=state(r),tag={"in":'<span class="tag t-in">In custody</span>',out:'<span class="tag t-out">Issued</span>',soon:'<span class="tag t-soon">Due soon</span>',overdue:'<span class="tag t-over">Overdue</span>'}[s];
+  var exp="";
+  if(r.expiry){var e=diff(today(),r.expiry);if(e<0)exp=' · <b style="color:var(--red)">passport expired</b>';else if(e<=EXP_DAYS)exp=' · <b style="color:var(--amb)">passport expires in '+e+' days</b>'}
+  var det=r.status==="out"?'<div class="meta">Issued '+fmt(r.issuedOn)+' → due back <b>'+fmt(r.dueOn)+'</b> · Reason: '+esc(r.reason||"–")+'</div>':"";
+  var a=canWrite?'<div class="acts">'+(r.status==="out"?'<button class="s p" data-a="ret" data-id="'+esc(r.id)+'">Mark returned</button><button class="s" data-a="ext" data-id="'+esc(r.id)+'">Extend</button><button class="s" data-a="rem" data-id="'+esc(r.id)+'">✉ Remind</button>':'<button class="s p" data-a="iss" data-id="'+esc(r.id)+'">Issue</button>')+'<button class="s" data-a="hist" data-id="'+esc(r.id)+'">History</button><button class="s d" data-a="del" data-id="'+esc(r.id)+'">Delete</button></div>':'<div class="acts"><button class="s" data-a="hist" data-id="'+esc(r.id)+'">History</button></div>';
+  return '<div class="row '+s+'"><div><div class="nm">'+esc(r.name)+tag+'</div><div class="meta">ID '+esc(r.empId||"–")+' · Passport '+esc(r.passportNo||"–")+' · Expiry '+fmt(r.expiry)+exp+'</div>'+det+'</div>'+a+'</div>';
 }
-
-// ── INTERACTIONS ────────────────────────────────────
-function handleInput() {
-  const val = document.getElementById('inputText').value;
-  document.getElementById('charCount').textContent = val.length;
-  render();
+function modal(title,body,okText,onOk,danger){
+  $("modal").innerHTML='<div class="ov"><div class="modal"><h2>'+title+'</h2>'+body+'<div class="bt"><button id="mc">Cancel</button>'+(okText?'<button id="mo" class="'+(danger?"d":"p")+'">'+okText+'</button>':"")+'</div></div></div>';
+  $("mc").onclick=close;
+  if(okText)$("mo").onclick=function(){onOk()};
 }
-
-function toggleCase(btn) {
-  const key = btn.dataset.case;
-  if (activeCases.has(key)) {
-    activeCases.delete(key);
-    btn.classList.remove('active');
-  } else {
-    activeCases.add(key);
-    btn.classList.add('active');
-  }
-  render();
-}
-
-function toggleFmt(btn) {
-  const key = btn.dataset.fmt;
-  if (activeFmts.has(key)) {
-    activeFmts.delete(key);
-    btn.classList.remove('active');
-  } else {
-    activeFmts.add(key);
-    btn.classList.add('active');
-  }
-  render();
-}
-
-function copyCard(btn, text) {
-  navigator.clipboard.writeText(text).then(() => {
-    btn.textContent = '✓ Copied';
-    btn.classList.add('copied');
-    setTimeout(() => {
-      btn.textContent = 'Copy';
-      btn.classList.remove('copied');
-    }, 1200);
+function close(){$("modal").innerHTML=""}
+function v(i){return $(i).value.trim()}
+function hist(r,action,note){var h=(r.history||[]).slice(-19);h.push({a:action,d:today(),n:note||""});return h}
+function find(id){return recs.filter(function(r){return r.id===id})[0]}
+function save(p){p.then(close,function(e){alert("Save failed: "+(e&&e.message||"permission denied"))})}
+function addForm(){
+  modal("Add passport",'<label>Employee name *</label><input id="n"><label>Employee ID</label><input id="e"><label>Passport number</label><input id="p"><label>Passport expiry date</label><input id="x" type="date"><label>Employee email (for reminders)</label><input id="em" type="email">',"Save",function(){
+    if(!v("n")){alert("Name is required");return}
+    save(col.add({name:v("n"),empId:v("e"),passportNo:v("p"),expiry:v("x"),email:v("em"),status:"in",history:[{a:"Received into custody",d:today(),n:""}]}));
   });
 }
-
-function copyAll() {
-  const input = document.getElementById('inputText').value;
-  if (!input.trim()) return;
-
-  let all = '';
-  for (const caseKey of ['original','upper','lower','sentence']) {
-    if (!activeCases.has(caseKey)) continue;
-    const caseText = applyCase(input, caseKey);
-    all += `── ${CASE_LABELS[caseKey]} ──\n`;
-    for (const fmt of ['plain','b64','qp','iso','gb','koi']) {
-      if (!activeFmts.has(fmt)) continue;
-      all += `[${fmt.toUpperCase()}] ${encodeFor(caseText, fmt)}\n`;
-    }
-    all += '\n';
-  }
-
-  navigator.clipboard.writeText(all.trim()).then(() => {
-    const btn = document.querySelector('.btn-primary');
-    const orig = btn.textContent;
-    btn.textContent = '✓ All Copied!';
-    setTimeout(() => btn.textContent = orig, 1500);
+function issueForm(r){
+  var d=new Date();d.setDate(d.getDate()+7);
+  modal("Issue passport – "+esc(r.name),'<label>Reason *</label><input id="r" placeholder="e.g. Visa application, business trip">'+'<label>Issue date</label><input id="i" type="date" value="'+today()+'"><label>Return due date *</label><input id="du" type="date" value="'+iso(d)+'">',"Issue",function(){
+    if(!v("r")||!v("du")){alert("Reason and due date are required");return}
+    if(v("du")<v("i")){alert("Due date cannot be before issue date");return}
+    save(col.doc(r.id).update({status:"out",reason:v("r"),issuedOn:v("i"),dueOn:v("du"),history:hist(r,"Issued","Due "+v("du")+" – "+v("r"))}));
   });
 }
-
-function clearInput() {
-  document.getElementById('inputText').value = '';
-  document.getElementById('charCount').textContent = '0';
-  render();
+function extForm(r){
+  modal("Extend due date – "+esc(r.name),'<label>New due date *</label><input id="du" type="date" value="'+esc(r.dueOn)+'"><label>Note</label><input id="nt">',"Save",function(){
+    if(!v("du"))return;
+    save(col.doc(r.id).update({dueOn:v("du"),history:hist(r,"Extended","New due "+v("du")+" "+v("nt"))}));
+  });
 }
+document.addEventListener("click",function(ev){
+  var b=ev.target.closest("button[data-a]");if(!b)return;
+  var r=find(b.getAttribute("data-id")),a=b.getAttribute("data-a");if(!r)return;
+  if(a==="iss")issueForm(r);
+  else if(a==="ext")extForm(r);
+  else if(a==="rem")remind(r);
+  else if(a==="ret")modal("Mark returned",'<p>Confirm that <b>'+esc(r.name)+'</b> has returned the passport?</p>',"Confirm",function(){save(col.doc(r.id).update({status:"in",reason:"",issuedOn:"",dueOn:"",history:hist(r,"Returned","")}))});
+  else if(a==="del")modal("Delete record",'<p>Delete <b>'+esc(r.name)+'</b> and its history permanently?</p>',"Delete",function(){save(col.doc(r.id).delete())},true);
+  else if(a==="hist")modal("History – "+esc(r.name),'<ul class="hist">'+((r.history||[]).slice().reverse().map(function(h){return "<li>"+fmt(h.d)+" – "+esc(h.a)+(h.n?" ("+esc(h.n)+")":"")+"</li>"}).join("")||"<li>No history</li>")+'</ul>');
+});
+var alertsOn=false;
+try{alertsOn=localStorage.getItem("pt_alerts")==="1"}catch(e){}
+function setBell(){$("bell").textContent=alertsOn?"🔔 Alerts on":"🔕 Enable alerts"}
+function beep(){try{var c=new (window.AudioContext||window.webkitAudioContext)();var o=c.createOscillator();o.frequency.value=880;o.connect(c.destination);o.start();setTimeout(function(){o.stop()},450)}catch(e){}}
+function check(){
+  if(!alertsOn||!recs.length)return;
+  var t=today(),seen={},n={},fresh=false;
+  try{seen=JSON.parse(localStorage.getItem("pt_seen")||"{}")}catch(e){}
+  recs.forEach(function(r){
+    var s=state(r);if(s!=="overdue"&&s!=="soon")return;
+    var k=r.id+"|"+t+"|"+s;n[k]=1;
+    if(!seen[k]){
+      fresh=true;var l=diff(t,r.dueOn);
+      var msg=s==="overdue"?"Passport OVERDUE by "+(-l)+" day(s)":"Passport due "+(l===0?"today":"in "+l+" day(s)");
+      try{if(typeof Notification!=="undefined"&&Notification.permission==="granted")new Notification(r.name,{body:msg})}catch(e){}
+    }
+  });
+  if(fresh)beep();
+  try{localStorage.setItem("pt_seen",JSON.stringify(n))}catch(e){}
+}
+$("bell").onclick=function(){
+  alertsOn=!alertsOn;
+  try{localStorage.setItem("pt_alerts",alertsOn?"1":"0")}catch(e){}
+  if(alertsOn){
+    beep();
+    try{if(typeof Notification!=="undefined"&&Notification.permission==="default")Notification.requestPermission()}catch(e){}
+  }
+  setBell();check();
+};
+function remind(r){
+  var l=diff(today(),r.dueOn);
+  var when=l<0?"is overdue by "+(-l)+" day(s)":l===0?"is due for return today":"is due for return in "+l+" day(s)";
+  var body="Dear "+r.name+",\n\nThe passport issued to you on "+fmt(r.issuedOn)+" ("+(r.reason||"")+") "+when+" (due date: "+fmt(r.dueOn)+").\n\nPlease return it to HR at the earliest.\n\nThank you.";
+  function mk(e){return "mailto:"+encodeURIComponent(e)+"?subject="+encodeURIComponent("Passport return reminder")+"&body="+encodeURIComponent(body)}
+  modal("Reminder – "+esc(r.name),'<label>Employee email</label><input id="rm" type="email" value="'+esc(r.email||"")+'"><label>Message</label><textarea rows="8" readonly>'+esc(body)+'</textarea><p><a id="ml" target="_blank" rel="noopener" style="display:inline-block;padding:7px 12px;border-radius:8px;background:var(--pri);color:#fff;text-decoration:none">✉ Open in email app</a></p>',null,null);
+  function upd(){$("ml").href=mk(v("rm"))}
+  $("rm").oninput=upd;upd();
+  $("ml").onclick=function(){var e=v("rm");if(e!==(r.email||"")&&canWrite)col.doc(r.id).update({email:e})};
+}
+function saveFile(name,buf){
+  return Promise.resolve().then(function(){return claude.use("downloads")}).catch(function(){return null}).then(function(d){
+    if(d)return d.save({filename:name,data:buf});
+    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buf]));a.download=name;document.body.appendChild(a);a.click();a.remove();
+  }).catch(function(e){if(!e||e.code!=="declined")alert("Could not save file: "+(e&&e.message||"error"))});
+}
+$("xp").onclick=function(){
+  if(typeof XLSX==="undefined"){alert("Excel library did not load");return}
+  var A=[],H=[];
+  recs.slice().sort(function(a,b){return String(a.name).localeCompare(String(b.name))}).forEach(function(r){
+    var s=state(r);
+    A.push({"Name":r.name||"","Employee ID":r.empId||"","Email":r.email||"","Passport No":r.passportNo||"","Passport Expiry":r.expiry||"","Status":r.status==="out"?"Issued":"In custody","Reason":r.reason||"","Issued On":r.issuedOn||"","Due Back":r.dueOn||"","Alert":s==="overdue"?"OVERDUE":s==="soon"?"Due soon":""});
+    (r.history||[]).forEach(function(h){H.push({"Name":r.name||"","Date":h.d||"","Action":h.a||"","Note":h.n||""})});
+  });
+  var wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(A,{header:["Name","Employee ID","Email","Passport No","Passport Expiry","Status","Reason","Issued On","Due Back","Alert"]}),"Passports");
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(H,{header:["Name","Date","Action","Note"]}),"History");
+  saveFile("passports-"+today()+".xlsx",XLSX.write(wb,{bookType:"xlsx",type:"array"}));
+};
+$("xi").onclick=function(){$("xf").click()};
+$("xf").onchange=function(){
+  var inp=this,f=inp.files[0];if(!f)return;
+  if(typeof XLSX==="undefined"){alert("Excel library did not load");return}
+  var rd=new FileReader();
+  rd.onload=function(){
+    try{
+      var wb=XLSX.read(rd.result,{type:"array",cellDates:true});
+      var rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{raw:false,dateNF:"yyyy-mm-dd",defval:""});
+      var have={},jobs=[],skip=0;
+      recs.forEach(function(r){have[(r.name+"|"+(r.passportNo||"")).toLowerCase()]=1});
+      rows.forEach(function(x){
+        var name=String(x["Name"]||"").trim();if(!name){skip++;return}
+        var pn=String(x["Passport No"]||"").trim(),k=(name+"|"+pn).toLowerCase();
+        if(have[k]){skip++;return}have[k]=1;
+        var dt=function(c){var s=String(x[c]||"").trim();return /^\d{4}-\d{2}-\d{2}$/.test(s)?s:""};
+        var out=/issued|out/i.test(String(x["Status"]||""))&&dt("Due Back");
+        var rec={name:name,empId:String(x["Employee ID"]||"").trim(),email:String(x["Email"]||"").trim(),passportNo:pn,expiry:dt("Passport Expiry"),status:out?"out":"in",history:[{a:"Imported from Excel",d:today(),n:""}]};
+        if(out){rec.reason=String(x["Reason"]||"").trim();rec.issuedOn=dt("Issued On")||today();rec.dueOn=dt("Due Back")}
+        jobs.push(col.add(rec));
+      });
+      Promise.all(jobs).then(function(){modal("Import finished","<p>Added "+jobs.length+" record(s). Skipped "+skip+" (blank or duplicate).</p>",null,null)},function(e){alert("Import failed: "+(e&&e.message||"permission denied"))});
+    }catch(e){alert("Could not read this file")}
+    inp.value="";
+  };
+  rd.readAsArrayBuffer(f);
+};
+var _render=render;
+render=function(){_render();$("xi").hidden=!canWrite;check()};
+setBell();
+setInterval(function(){render()},60000);
+$("add").onclick=addForm;
+$("q").oninput=render;$("f").onchange=render;
+setInterval(render,3600000);
+render();startDb();
+})();
 </script>
 </body>
 </html>
