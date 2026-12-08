@@ -50,7 +50,7 @@ input,select,textarea{font:inherit;width:100%;padding:8px;border:1px solid var(-
 <div class="wrap">
   <div class="top">
     <div><h1>🛂 Passport Custody Tracker</h1><div class="sub" id="sub">Loading…</div></div>
-    <div class="acts"><button id="gs">⚙ Google Sheets</button><button id="xp">⬇ Export Excel</button><button id="xi" hidden>⬆ Import Excel</button><input id="xf" type="file" accept=".xlsx,.xls,.csv" hidden><button id="bell">🔕 Enable alerts</button><button class="p" id="add" hidden>+ Add passport</button></div>
+    <div class="acts"><button id="bell">🔕 Enable alerts</button><button class="p" id="add" hidden>+ Add passport</button></div>
   </div>
   <div id="alerts"></div>
   <div class="stats" id="stats"></div>
@@ -61,8 +61,11 @@ input,select,textarea{font:inherit;width:100%;padding:8px;border:1px solid var(-
   <div class="list" id="list"></div>
 </div>
 <div id="modal"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
+// ===== CONFIG: paste your Apps Script Web app URL and the same secret key as in Code.gs =====
+var SHEET_URL="";
+var SHEET_KEY="";
+// ===============================================================================
 (function(){
 var SOON_DAYS=3, EXP_DAYS=180;
 var recs=[], col=null, canWrite=false;
@@ -80,8 +83,8 @@ function state(r){
   return "out";
 }
 var CS="passport_sheets_cfg",LS="passport_tracker_v1";
-var cfg={url:"",key:""},syncText=" · Saved in this browser only (Sheets not connected)",localMode=false;
-try{cfg=Object.assign(cfg,JSON.parse(localStorage.getItem(CS)||"{}"))}catch(e){}
+var cfg={url:String(SHEET_URL||"").trim(),key:String(SHEET_KEY||"")},localMode=false;
+var syncText=cfg.url?" · ☁ Connecting…":" · ⚠ Google Sheet not configured. Data is saved in this browser only";
 var store={},pushing=false,dirty=false,failed=false;
 function loadLocal(){try{store=JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){store={}}}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){alert("Cannot save in this browser")}}
@@ -89,19 +92,27 @@ function list(){return Object.keys(store).map(function(id){var x=Object.assign({
 function fire(){recs=list();render()}
 function setSync(t){syncText=" · "+t;render()}
 function put(){saveLocal();fire();if(cfg.url){dirty=true;push()}}
+function getJson(url,opt){
+  return fetch(url,opt).then(function(r){return r.text()}).then(function(t){
+    try{return JSON.parse(t)}catch(e){throw new Error("Script did not return data. Deploy it with access set to Anyone")}
+  });
+}
 function push(){
   if(pushing)return;
   pushing=true;dirty=false;setSync("☁ Saving to Google Sheets…");
-  fetch(cfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:cfg.key,records:list()})})
-  .then(function(r){return r.json()})
-  .then(function(j){if(!j.ok)throw new Error(j.error||"rejected");failed=false;setSync("☁ Synced "+new Date().toLocaleTimeString())})
+  var opt={method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:cfg.key,records:list()})};
+  getJson(cfg.url,opt).then(function(j){if(!j.ok)throw new Error(j.error||"rejected");return "ok"})
+  .catch(function(e){
+    if(e instanceof TypeError)return fetch(cfg.url,{method:"POST",mode:"no-cors",headers:opt.headers,body:opt.body}).then(function(){return "sent"});
+    throw e;
+  })
+  .then(function(m){failed=false;setSync(m==="ok"?"☁ Synced "+new Date().toLocaleTimeString():"☁ Sent to Sheets at "+new Date().toLocaleTimeString()+" (not confirmed)")})
   .catch(function(e){failed=true;dirty=true;setSync("⚠ Sheets sync failed ("+(e&&e.message||"error")+"). Saved in browser, retrying")})
   .then(function(){pushing=false;if(dirty)setTimeout(push,failed?30000:500)});
 }
 function pull(){
   if(!cfg.url)return;
-  fetch(cfg.url+(cfg.url.indexOf("?")<0?"?":"&")+"key="+encodeURIComponent(cfg.key))
-  .then(function(r){return r.json()})
+  getJson(cfg.url+(cfg.url.indexOf("?")<0?"?":"&")+"key="+encodeURIComponent(cfg.key))
   .then(function(j){
     if(!j.ok)throw new Error(j.error||"rejected");
     if(pushing||dirty)return;
@@ -111,14 +122,6 @@ function pull(){
   })
   .catch(function(e){setSync("⚠ Cannot reach Google Sheets ("+(e&&e.message||"error")+"). Showing saved data")});
 }
-$("gs").onclick=function(){
-  modal("Google Sheets connection",'<p class="sub">Paste the Web app URL from your Apps Script deployment and the secret key set in the script. Leave the URL empty to disconnect.</p><label>Web app URL</label><input id="gu" value="'+esc(cfg.url)+'" placeholder="https://script.google.com/macros/s/.../exec"><label>Secret key</label><input id="gk" type="password" value="'+esc(cfg.key)+'">',"Save & connect",function(){
-    cfg.url=v("gu");cfg.key=$("gk").value;
-    try{localStorage.setItem(CS,JSON.stringify(cfg))}catch(e){}
-    close();
-    if(cfg.url){setSync("☁ Connecting…");pull()}else{setSync("Saved in this browser only (Sheets not connected)")}
-  });
-};
 function startDb(){
   canWrite=true;$("add").hidden=false;loadLocal();
   col={add:function(d){store["p"+Date.now()+Math.random().toString(36).slice(2,6)]=d;put();return Promise.resolve()},
@@ -126,7 +129,7 @@ function startDb(){
       delete:function(){delete store[id];put();return Promise.resolve()}}}};
   fire();
   if(cfg.url){setSync("☁ Connecting…");pull()}
-  setInterval(pull,60000);
+  setInterval(pull,30000);
 }
 function render(){
   var out=0,over=0,soon=0,c={};
@@ -238,54 +241,8 @@ function remind(r){
   $("rm").oninput=upd;upd();
   $("ml").onclick=function(){var e=v("rm");if(e!==(r.email||"")&&canWrite)col.doc(r.id).update({email:e})};
 }
-function saveFile(name,buf){
-  return Promise.resolve().then(function(){return claude.use("downloads")}).catch(function(){return null}).then(function(d){
-    if(d)return d.save({filename:name,data:buf});
-    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buf]));a.download=name;document.body.appendChild(a);a.click();a.remove();
-  }).catch(function(e){if(!e||e.code!=="declined")alert("Could not save file: "+(e&&e.message||"error"))});
-}
-$("xp").onclick=function(){
-  if(typeof XLSX==="undefined"){alert("Excel library did not load");return}
-  var A=[],H=[];
-  recs.slice().sort(function(a,b){return String(a.name).localeCompare(String(b.name))}).forEach(function(r){
-    var s=state(r);
-    A.push({"Name":r.name||"","Employee ID":r.empId||"","Email":r.email||"","Passport No":r.passportNo||"","Passport Expiry":r.expiry||"","Status":r.status==="out"?"Issued":"In custody","Reason":r.reason||"","Issued On":r.issuedOn||"","Due Back":r.dueOn||"","Alert":s==="overdue"?"OVERDUE":s==="soon"?"Due soon":""});
-    (r.history||[]).forEach(function(h){H.push({"Name":r.name||"","Date":h.d||"","Action":h.a||"","Note":h.n||""})});
-  });
-  var wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(A,{header:["Name","Employee ID","Email","Passport No","Passport Expiry","Status","Reason","Issued On","Due Back","Alert"]}),"Passports");
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(H,{header:["Name","Date","Action","Note"]}),"History");
-  saveFile("passports-"+today()+".xlsx",XLSX.write(wb,{bookType:"xlsx",type:"array"}));
-};
-$("xi").onclick=function(){$("xf").click()};
-$("xf").onchange=function(){
-  var inp=this,f=inp.files[0];if(!f)return;
-  if(typeof XLSX==="undefined"){alert("Excel library did not load");return}
-  var rd=new FileReader();
-  rd.onload=function(){
-    try{
-      var wb=XLSX.read(rd.result,{type:"array",cellDates:true});
-      var rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{raw:false,dateNF:"yyyy-mm-dd",defval:""});
-      var have={},jobs=[],skip=0;
-      recs.forEach(function(r){have[(r.name+"|"+(r.passportNo||"")).toLowerCase()]=1});
-      rows.forEach(function(x){
-        var name=String(x["Name"]||"").trim();if(!name){skip++;return}
-        var pn=String(x["Passport No"]||"").trim(),k=(name+"|"+pn).toLowerCase();
-        if(have[k]){skip++;return}have[k]=1;
-        var dt=function(c){var s=String(x[c]||"").trim();return /^\d{4}-\d{2}-\d{2}$/.test(s)?s:""};
-        var out=/issued|out/i.test(String(x["Status"]||""))&&dt("Due Back");
-        var rec={name:name,empId:String(x["Employee ID"]||"").trim(),email:String(x["Email"]||"").trim(),passportNo:pn,expiry:dt("Passport Expiry"),status:out?"out":"in",history:[{a:"Imported from Excel",d:today(),n:""}]};
-        if(out){rec.reason=String(x["Reason"]||"").trim();rec.issuedOn=dt("Issued On")||today();rec.dueOn=dt("Due Back")}
-        jobs.push(col.add(rec));
-      });
-      Promise.all(jobs).then(function(){modal("Import finished","<p>Added "+jobs.length+" record(s). Skipped "+skip+" (blank or duplicate).</p>",null,null)},function(e){alert("Import failed: "+(e&&e.message||"permission denied"))});
-    }catch(e){alert("Could not read this file")}
-    inp.value="";
-  };
-  rd.readAsArrayBuffer(f);
-};
 var _render=render;
-render=function(){_render();$("xi").hidden=!canWrite;check()};
+render=function(){_render();check()};
 setBell();
 setInterval(function(){render()},60000);
 $("add").onclick=addForm;
